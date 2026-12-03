@@ -76,6 +76,21 @@ def test_Cross(dim):
     # TODO: check exceptions
 
 #==============================================================================
+@pytest.mark.parametrize('op', [dot, cross])
+def test_vector_product_of_scalar_functions(op):
+    # Issue #96: used to fail with "reduce() of empty iterable"
+    domain = Domain('Omega', dim=2)
+    V = ScalarFunctionSpace('V', domain)
+    W = VectorFunctionSpace('W', domain)
+    u, v = elements_of(V, names='u, v')
+    w = element_of(W, name='w')
+
+    with pytest.raises(TypeError, match='u is scalar-valued'):
+        op(u, v)
+    with pytest.raises(TypeError, match='u is scalar-valued'):
+        op(w, 2*u)
+
+#==============================================================================
 @pytest.mark.parametrize('dim', [1, 2, 3])
 def test_Inner(dim):
 
