@@ -18,6 +18,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
+- #206: Drop support for Python 3.9 and require Python 3.10 or newer.
 - #200: Store `ldim` and `pdim` instead of `dim` in the topology of domain files. This is a breaking change: `Domain.from_file()` rejects files with `dim`.
 - #190: Convert the README to Markdown and expand the installation, testing, and documentation-build instructions.
 - #194: Use explicit internal imports and load optional dependencies only when needed.
@@ -38,6 +39,7 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+- #152: Treat the 2D `curl` of a scalar function as the vector curl (same as `rot`): it is no longer marked scalar, and `TerminalExpr` no longer fails on it.
 - #200: Keep the physical dimension of the mappings in `Domain.export()` and `Domain.from_file()`.
 - #140: Fix the rendering of the `Domain.join()` API documentation.
 - #166: Restore warning-free documentation builds, including bibliography and mathematical notation support.
