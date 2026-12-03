@@ -350,6 +350,11 @@ class Dot(BasicOperator):
         args_2 = [i for i in b if not i.is_commutative]
         c2     = [i for i in b if not i in args_2]
 
+        if not args_1 or not args_2:
+            scalar = arg2 if args_1 else arg1
+            raise TypeError('dot() expects vector-valued arguments, '
+                            f'but {scalar} is scalar-valued')
+
         a = reduce(mul, args_1)
         b = reduce(mul, args_2)
         c = Mul(*c1)*Mul(*c2)
@@ -418,6 +423,11 @@ class Cross(BasicOperator):
         c1     = [i for i in a if not i in args_1]
         args_2 = [i for i in b if not i.is_commutative]
         c2     = [i for i in b if not i in args_2]
+
+        if not args_1 or not args_2:
+            scalar = arg2 if args_1 else arg1
+            raise TypeError('cross() expects vector-valued arguments, '
+                            f'but {scalar} is scalar-valued')
 
         a = reduce(mul, args_1)
         b = reduce(mul, args_2)
