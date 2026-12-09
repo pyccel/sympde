@@ -31,9 +31,10 @@ All notable changes to this project will be documented in this file.
 - #188: Add an optional `patch` argument to `Domain.get_boundary()`, which raises a `ValueError` when several patches of a multipatch domain have a boundary side with the given axis and extremity, instead of returning one of them.
 - #203: Replace the `dim` property and the `dim` argument of the domain classes (`Domain`, `InteriorDomain`, `NCube`, `Boundary`, `Interface`, ...) with `ldim`. This is a breaking change: use `domain.ldim` and `Domain(name, ldim=...)`. The `dim` argument of the mappings, a shorthand for `ldim = pdim = dim`, is kept.
 - #203: Build the physical coordinates of a mapped domain from its physical dimension, so that a surface in 3D has the coordinates `[x, y, z]`, and map all of them in `LogicalExpr` and `TerminalExpr`.
-- #188: Drop support for Python 3.9 and require Python 3.10 or newer.
+- #188: Drop support for Python 3.10 and require Python 3.11 or newer.
 - #143: Replace the `ornt` argument of `Interface` and `Boundary.join()` with a required `orientation` argument: `None` in 1D, `+1` or `-1` in 2D, and `(flag, sign1, sign2)` in 3D. Use `interface.orientation` instead of `interface.ornt`.
 - #188: Accept the connectivity of `Domain.join()` only as `(minus, plus, orientation[, name])` tuples, and name repeated interfaces between the same pair of patches `A|B`, `A|B#2`, and so on. `interfaces=` is accepted as an alias of `connectivity=`. For mapped patches, the names are built from the logical patch names, and a mapped interface and its logical interface have the same name.
+- #206: Drop support for Python 3.9 and require Python 3.10 or newer.
 - #200: Store `ldim` and `pdim` instead of `dim` in the topology of domain files. This is a breaking change: `Domain.from_file()` rejects files with `dim`.
 - #190: Convert the README to Markdown and expand the installation, testing, and documentation-build instructions.
 - #194: Use explicit internal imports and load optional dependencies only when needed.
@@ -44,6 +45,7 @@ All notable changes to this project will be documented in this file.
 - #106: Order the parameters of `Domain` like its `args` (`name`, `interiors`, `boundaries`, `mapping`, `logical_domain`, `connectivity`) and allow passing them positionally. `dim` is now keyword-only.
 - #106: Allow passing `mapping` and `logical_domain` of an `Interface` positionally, in this order.
 - #106: Store only `axis` and `weight` in the `args` of the 1D forms (`Mass`, `Stiffness`, `Advection`, `AdvectionT`, `Bilaplacian`). Their name is now a class attribute.
+- [DEVELOPER] Update `actions/upload-artifact` to version 7 in the testing workflow (used to upload the coverage report).
 - [DEVELOPER] Write the HDF5 files of the unit tests to `tmp_path`, so that the tests can run in parallel without the `xdist_group` marker.
 - [DEVELOPER] Modernize the package metadata and consolidate the pytest and coverage configuration in `pyproject.toml`.
 - [DEVELOPER] Modernize the Sphinx configuration, API-documentation generation, and API docstring markup.
@@ -61,6 +63,7 @@ All notable changes to this project will be documented in this file.
 - #188: Fix the sign of the normal vector and the surface measure on the plus side of interface integrals in linear forms.
 - #140: Reject patches with different physical dimensions in `Domain.join()`, instead of creating an inconsistent domain.
 - #144: Restore the interface names and exterior boundaries of a domain read with `Domain.from_file()` as they were exported, and read domains whose patches are `InteriorDomain` objects without a `dtype` instead of failing with an `AssertionError`.
+- #152: Treat the 2D `curl` of a scalar function as the vector curl (same as `rot`): it is no longer marked scalar, and `TerminalExpr` no longer fails on it.
 - #200: Keep the physical dimension of the mappings in `Domain.export()` and `Domain.from_file()`.
 - #166: Restore warning-free documentation builds, including bibliography and mathematical notation support.
 - #106: Preserve symbol assumptions and free-symbol information with modern SymPy.
