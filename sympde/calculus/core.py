@@ -336,14 +336,6 @@ class Dot(BasicOperator):
             a = reduce(add, a, S.Zero)
             return a+b
 
-        if isinstance(arg1, Mul):
-            a = arg1.args
-        else:
-            a = [arg1]
-
-        if isinstance(arg2, Mul):
-            b = arg2.args
-        else:
         a = arg1.args if isinstance(arg1, Mul) else [arg1]
         b = arg2.args if isinstance(arg2, Mul) else [arg2]
 
@@ -411,14 +403,6 @@ class Cross(BasicOperator):
             a = reduce(add, a, S.Zero)
             return a+b
 
-        if isinstance(arg1, Mul):
-            a = arg1.args
-        else:
-            a = [arg1]
-
-        if isinstance(arg2, Mul):
-            b = arg2.args
-        else:
         a = arg1.args if isinstance(arg1, Mul) else [arg1]
         b = arg2.args if isinstance(arg2, Mul) else [arg2]
 
@@ -502,14 +486,6 @@ class Inner(BasicOperator):
             a = reduce(add, a, S.Zero)
             return a+b
 
-        if isinstance(arg1, Mul):
-            a = arg1.args
-        else:
-            a = [arg1]
-
-        if isinstance(arg2, Mul):
-            b = arg2.args
-        else:
         a = arg1.args if isinstance(arg1, Mul) else [arg1]
         b = arg2.args if isinstance(arg2, Mul) else [arg2]
 
@@ -571,14 +547,6 @@ class Outer(BasicOperator):
             a = reduce(add, a, S.Zero)
             return a+b
 
-        if isinstance(arg1, Mul):
-            a = arg1.args
-        else:
-            a = [arg1]
-
-        if isinstance(arg2, Mul):
-            b = arg2.args
-        else:
         a = arg1.args if isinstance(arg1, Mul) else [arg1]
         b = arg2.args if isinstance(arg2, Mul) else [arg2]
 
@@ -653,14 +621,6 @@ class Convect(BasicOperator):
             a = reduce(add, a, S.Zero)
             return a+b
 
-        if isinstance(arg1, Mul):
-            a = arg1.args
-        else:
-            a = [arg1]
-
-        if isinstance(arg2, Mul):
-            b = arg2.args
-        else:
         a = arg1.args if isinstance(arg1, Mul) else [arg1]
         b = arg2.args if isinstance(arg2, Mul) else [arg2]
 
