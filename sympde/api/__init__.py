@@ -126,6 +126,11 @@ from sympde.topology.analytical_mapping import (
     TwistedTargetSurfaceMapping,
 )
 from sympde.topology.callable_mapping import CallableMapping
+from sympde.topology.multipatch_gallery import (
+    build_cartesian_multipatch_domain_2d,
+    build_multipatch_domain_2d,
+    build_multipatch_domain_3d,
+)
 
 from sympde.expr.basic import BasicForm
 from sympde.expr.equation import Equation, EssentialBC, find
@@ -240,6 +245,9 @@ __all__ = (
     'Union',
     'VectorFunction',
     'VectorFunctionSpace',
+    'build_cartesian_multipatch_domain_2d',
+    'build_multipatch_domain_2d',
+    'build_multipatch_domain_3d',
     'dx',
     'dx1',
     'dx2',

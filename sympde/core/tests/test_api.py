@@ -62,3 +62,13 @@ def test_api_contains_all_analytical_mappings():
     }
     assert len(mappings) == 14
     assert mappings <= set(api.__all__)
+
+
+def test_api_contains_the_multipatch_gallery():
+    from sympde.api import build_cartesian_multipatch_domain_2d
+    from sympde.api import build_multipatch_domain_2d, build_multipatch_domain_3d
+    import sympde.topology.multipatch_gallery as gallery
+
+    assert build_cartesian_multipatch_domain_2d is gallery.build_cartesian_multipatch_domain_2d
+    assert build_multipatch_domain_2d is gallery.build_multipatch_domain_2d
+    assert build_multipatch_domain_3d is gallery.build_multipatch_domain_3d
