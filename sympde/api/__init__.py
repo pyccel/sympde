@@ -117,10 +117,20 @@ from sympde.topology.analytical_mapping import (
     PolarMapping,
     SphericalMapping,
     TargetMapping,
+    TorusMapping,
     TorusSurfaceMapping,
+    TransposedCzarnyMapping,
+    TransposedPolarMapping,
+    TransposedTargetMapping,
+    TwistedTargetMapping,
     TwistedTargetSurfaceMapping,
 )
 from sympde.topology.callable_mapping import CallableMapping
+from sympde.topology.multipatch_gallery import (
+    build_cartesian_multipatch_domain_2d,
+    build_multipatch_domain_2d,
+    build_multipatch_domain_3d,
+)
 
 from sympde.expr.basic import BasicForm
 from sympde.expr.equation import Equation, EssentialBC, find
@@ -153,7 +163,7 @@ from sympde.exterior.calculus import d, delta, hodge, ip, jp, ld, wedge
 from sympde.exterior.form import DifferentialForm
 
 from sympde.printing.latex import latex
-from sympde.utilities.utils import plot_domain
+from sympde.utilities.plotting import plot_domain, print_topology
 
 __all__ = (
     'Constant',
@@ -223,13 +233,21 @@ __all__ = (
     'SymbolicWeightedVolume',
     'TangentVector',
     'TargetMapping',
+    'TorusMapping',
     'TorusSurfaceMapping',
     'Trace',
+    'TransposedCzarnyMapping',
+    'TransposedPolarMapping',
+    'TransposedTargetMapping',
+    'TwistedTargetMapping',
     'TwistedTargetSurfaceMapping',
     'UndefinedSpaceType',
     'Union',
     'VectorFunction',
     'VectorFunctionSpace',
+    'build_cartesian_multipatch_domain_2d',
+    'build_multipatch_domain_2d',
+    'build_multipatch_domain_3d',
     'dx',
     'dx1',
     'dx2',
@@ -286,4 +304,5 @@ __all__ = (
     # Output and utilities
     'latex',
     'plot_domain',
+    'print_topology',
 )
