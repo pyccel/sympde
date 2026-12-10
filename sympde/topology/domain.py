@@ -1214,8 +1214,12 @@ class Domain(BasicDomain):
                 str(v.logical_domain.name): v.logical_domain
                 for v in connectivity.values()})
 
+            # Follow the order of the patches of the domain, sorted by name,
+            # not the order of the input patches
+            sorted_patches = (interiors.as_tuple() if isinstance(interiors, Union)
+                              else (interiors,))
             patch_mappings = {
-                e.logical_domain: e.mapping for e in interior_patches}
+                e.logical_domain: e.mapping for e in sorted_patches}
             mapping = (
                 interior_patches[0].mapping if len(interior_patches) == 1
                 else MultiPatchMapping(patch_mappings))

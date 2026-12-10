@@ -594,6 +594,21 @@ def test_get_boundary_of_multipatch_domain():
         domain.get_boundary(axis=0, ext=1, patch=A)
 
 #==============================================================================
+def test_domain_join_mappings_follow_patches():
+    # Join the patches in reverse name order: the mappings of the multipatch
+    # mapping must still follow the order of the patches, which is by name
+    FB = Mapping('FB', dim=2)
+    FA = Mapping('FA', dim=2)
+    B = FB(Square('B'))
+    A = FA(Square('A'))
+    domain = Domain.join([B, A], [((A, 0, 1), (B, 0, -1), 1)], 'Omega')
+
+    assert [patch.name for patch in domain.patches] == [A.name, B.name]
+    assert list(domain.mapping.mappings.values()) == [FA, FB]
+    assert list(domain.mapping.mappings) == [
+        patch.logical_domain for patch in domain.patches]
+
+#==============================================================================
 def test_domain_join_rejects_mapped_and_unmapped_patches():
     A = Mapping('F', dim=2)(Square('A'))
     B = Square('B')
