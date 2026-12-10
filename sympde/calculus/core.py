@@ -336,20 +336,18 @@ class Dot(BasicOperator):
             a = reduce(add, a, S.Zero)
             return a+b
 
-        if isinstance(arg1, Mul):
-            a = arg1.args
-        else:
-            a = [arg1]
-
-        if isinstance(arg2, Mul):
-            b = arg2.args
-        else:
-            b = [arg2]
+        a = arg1.args if isinstance(arg1, Mul) else [arg1]
+        b = arg2.args if isinstance(arg2, Mul) else [arg2]
 
         args_1 = [i for i in a if not i.is_commutative]
         c1     = [i for i in a if not i in args_1]
         args_2 = [i for i in b if not i.is_commutative]
         c2     = [i for i in b if not i in args_2]
+
+        if not args_1 or not args_2:
+            scalar = arg2 if args_1 else arg1
+            raise TypeError('dot() expects vector-valued arguments, '
+                            f'but {scalar} is scalar-valued')
 
         a = reduce(mul, args_1)
         b = reduce(mul, args_2)
@@ -405,20 +403,18 @@ class Cross(BasicOperator):
             a = reduce(add, a, S.Zero)
             return a+b
 
-        if isinstance(arg1, Mul):
-            a = arg1.args
-        else:
-            a = [arg1]
-
-        if isinstance(arg2, Mul):
-            b = arg2.args
-        else:
-            b = [arg2]
+        a = arg1.args if isinstance(arg1, Mul) else [arg1]
+        b = arg2.args if isinstance(arg2, Mul) else [arg2]
 
         args_1 = [i for i in a if not i.is_commutative]
         c1     = [i for i in a if not i in args_1]
         args_2 = [i for i in b if not i.is_commutative]
         c2     = [i for i in b if not i in args_2]
+
+        if not args_1 or not args_2:
+            scalar = arg2 if args_1 else arg1
+            raise TypeError('cross() expects vector-valued arguments, '
+                            f'but {scalar} is scalar-valued')
 
         a = reduce(mul, args_1)
         b = reduce(mul, args_2)
@@ -490,15 +486,8 @@ class Inner(BasicOperator):
             a = reduce(add, a, S.Zero)
             return a+b
 
-        if isinstance(arg1, Mul):
-            a = arg1.args
-        else:
-            a = [arg1]
-
-        if isinstance(arg2, Mul):
-            b = arg2.args
-        else:
-            b = [arg2]
+        a = arg1.args if isinstance(arg1, Mul) else [arg1]
+        b = arg2.args if isinstance(arg2, Mul) else [arg2]
 
         args_1 = [i for i in a if not i.is_commutative]
         c1     = [i for i in a if not i in args_1]
@@ -558,15 +547,8 @@ class Outer(BasicOperator):
             a = reduce(add, a, S.Zero)
             return a+b
 
-        if isinstance(arg1, Mul):
-            a = arg1.args
-        else:
-            a = [arg1]
-
-        if isinstance(arg2, Mul):
-            b = arg2.args
-        else:
-            b = [arg2]
+        a = arg1.args if isinstance(arg1, Mul) else [arg1]
+        b = arg2.args if isinstance(arg2, Mul) else [arg2]
 
         args_1 = [i for i in a if not i.is_commutative]
         c1     = [i for i in a if not i in args_1]
@@ -639,15 +621,8 @@ class Convect(BasicOperator):
             a = reduce(add, a, S.Zero)
             return a+b
 
-        if isinstance(arg1, Mul):
-            a = arg1.args
-        else:
-            a = [arg1]
-
-        if isinstance(arg2, Mul):
-            b = arg2.args
-        else:
-            b = [arg2]
+        a = arg1.args if isinstance(arg1, Mul) else [arg1]
+        b = arg2.args if isinstance(arg2, Mul) else [arg2]
 
         args_1 = [i for i in a if not i.is_commutative]
         c1     = [i for i in a if not i in args_1]

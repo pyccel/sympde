@@ -40,6 +40,7 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+- #96: Raise a clear `TypeError` when `dot()` or `cross()` is applied to a scalar-valued function.
 - #152: Treat the 2D `curl` of a scalar function as the vector curl (same as `rot`): it is no longer marked scalar, and `TerminalExpr` no longer fails on it.
 - #200: Keep the physical dimension of the mappings in `Domain.export()` and `Domain.from_file()`.
 - #140: Fix the rendering of the `Domain.join()` API documentation.
