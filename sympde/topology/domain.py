@@ -48,6 +48,14 @@ def _serialized_integer(value, name):
     return _as_integer(value, name)
 
 #==============================================================================
+def _describe_sequence(obj):
+    """Describe an object for the errors of Domain.join: its type, and its
+    length if it is a tuple or a list."""
+    if isinstance(obj, (tuple, list)):
+        return f'a {type(obj).__name__} of length {len(obj)}'
+    return f'an object of type {type(obj).__name__}'
+
+#==============================================================================
 class Domain(BasicDomain):
     """
     Represents an undefined domain.
@@ -932,7 +940,8 @@ class Domain(BasicDomain):
             connectivity is empty.
 
             Each side is `(patch, axis, ext)`. `patch` is either a patch
-            object or its integer position in `patches`. `axis` is the
+            object, its logical patch if the patches are mapped, or its
+            integer position in `patches`. `axis` is the
             zero-based logical axis normal to the face. `ext=-1` selects the
             lower-coordinate face and `ext=+1` the upper-coordinate face.
 
@@ -1068,7 +1077,8 @@ class Domain(BasicDomain):
                 raise TypeError(
                     'an interface must be the tuple '
                     '(minus, plus, orientation) or '
-                    '(minus, plus, orientation, name)')
+                    '(minus, plus, orientation, name), not '
+                    f'{_describe_sequence(interface_data)}')
 
             minus_spec, plus_spec, orientation = interface_data[:3]
             interface_name = (
@@ -1115,17 +1125,21 @@ class Domain(BasicDomain):
             if not isinstance(boundary_spec, tuple) or len(boundary_spec) != 3:
                 raise TypeError(
                     'an interface side must be the tuple '
-                    '(patch, axis, extremity)')
+                    '(patch, axis, extremity), not '
+                    f'{_describe_sequence(boundary_spec)}')
             patch_ref, axis, ext = boundary_spec
             if isinstance(patch_ref, bool):
                 raise TypeError(
                     'a patch reference must be a patch or integer index')
             if isinstance(patch_ref, Domain):
+                # A mapped patch may also be given by its logical patch
                 matching_patches = [
-                    patch for patch in patches if patch_ref is patch]
+                    patch for patch in patches
+                    if patch_ref is patch or patch_ref is patch.logical_domain]
                 if not matching_patches:
                     raise ValueError(
-                        'an interface references a patch not present in patches')
+                        'an interface references a patch not present in '
+                        'patches, nor the logical patch of one of them')
                 patch = matching_patches[0]
             else:
                 try:

@@ -609,6 +609,30 @@ def test_domain_join_mappings_follow_patches():
         patch.logical_domain for patch in domain.patches]
 
 #==============================================================================
+def test_domain_join_accepts_logical_patches_of_mapped_patches():
+    LA, LB = Square('A'), Square('B')
+    A = Mapping('FA', dim=2)(LA)
+    B = Mapping('FB', dim=2)(LB)
+
+    by_mapped  = Domain.join([A, B], [((A, 0, 1), (B, 0, -1), 1)], 'Omega')
+    by_logical = Domain.join([A, B], [((LA, 0, 1), (LB, 0, -1), 1)], 'Omega')
+    assert by_logical.interface_map == by_mapped.interface_map
+
+    with pytest.raises(ValueError, match='nor the logical patch'):
+        Domain.join([A, B], [((Square('C'), 0, 1), (B, 0, -1), 1)], 'Omega')
+
+#==============================================================================
+def test_domain_join_rejects_lists():
+    A = Square('A')
+    B = Square('B')
+
+    with pytest.raises(TypeError, match='not a list of length 3'):
+        Domain.join([A, B], [[(A, 0, 1), (B, 0, -1), 1]], 'Omega')
+
+    with pytest.raises(TypeError, match='not a list of length 3'):
+        Domain.join([A, B], [([A, 0, 1], (B, 0, -1), 1)], 'Omega')
+
+#==============================================================================
 def test_domain_join_rejects_mapped_and_unmapped_patches():
     A = Mapping('F', dim=2)(Square('A'))
     B = Square('B')
