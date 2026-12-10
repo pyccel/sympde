@@ -344,7 +344,8 @@ class Dot(BasicOperator):
         if isinstance(arg2, Mul):
             b = arg2.args
         else:
-            b = [arg2]
+        a = arg1.args if isinstance(arg1, Mul) else [arg1]
+        b = arg2.args if isinstance(arg2, Mul) else [arg2]
 
         args_1 = [i for i in a if not i.is_commutative]
         c1     = [i for i in a if not i in args_1]
@@ -418,7 +419,8 @@ class Cross(BasicOperator):
         if isinstance(arg2, Mul):
             b = arg2.args
         else:
-            b = [arg2]
+        a = arg1.args if isinstance(arg1, Mul) else [arg1]
+        b = arg2.args if isinstance(arg2, Mul) else [arg2]
 
         args_1 = [i for i in a if not i.is_commutative]
         c1     = [i for i in a if not i in args_1]
@@ -508,7 +510,8 @@ class Inner(BasicOperator):
         if isinstance(arg2, Mul):
             b = arg2.args
         else:
-            b = [arg2]
+        a = arg1.args if isinstance(arg1, Mul) else [arg1]
+        b = arg2.args if isinstance(arg2, Mul) else [arg2]
 
         args_1 = [i for i in a if not i.is_commutative]
         c1     = [i for i in a if not i in args_1]
@@ -576,7 +579,8 @@ class Outer(BasicOperator):
         if isinstance(arg2, Mul):
             b = arg2.args
         else:
-            b = [arg2]
+        a = arg1.args if isinstance(arg1, Mul) else [arg1]
+        b = arg2.args if isinstance(arg2, Mul) else [arg2]
 
         args_1 = [i for i in a if not i.is_commutative]
         c1     = [i for i in a if not i in args_1]
@@ -657,7 +661,8 @@ class Convect(BasicOperator):
         if isinstance(arg2, Mul):
             b = arg2.args
         else:
-            b = [arg2]
+        a = arg1.args if isinstance(arg1, Mul) else [arg1]
+        b = arg2.args if isinstance(arg2, Mul) else [arg2]
 
         args_1 = [i for i in a if not i.is_commutative]
         c1     = [i for i in a if not i in args_1]
