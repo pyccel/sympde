@@ -476,6 +476,22 @@ class InterfaceTransform:
         return -int(self.minus.ext) * int(self.plus.ext)
 
     @property
+    def is_aligned(self):
+        """Whether the two faces are normal to the same logical axis, and
+        every tangential axis of the minus patch is the same axis of the plus
+        patch, with the same direction.
+
+        The normal direction is not constrained: the faces may be at
+        opposite extremities, so that the plus patch continues the minus
+        patch, or at the same extremity, so that it is reflected along the
+        normal axis. Discretizations that match the tangential indices of the
+        two faces one to one can handle exactly the aligned interfaces.
+        """
+        return (int(self.minus.axis) == int(self.plus.axis) and
+                all(int(minus_axis) == int(plus_axis) and int(direction) == 1
+                    for minus_axis, plus_axis, direction in self.axis_map))
+
+    @property
     def signed_permutation(self):
         """``(plus_axis, direction)`` for every axis of the minus patch,
         normal axis included, indexed by the minus axis."""

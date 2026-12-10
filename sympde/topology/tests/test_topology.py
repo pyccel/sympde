@@ -784,6 +784,23 @@ def test_interface_transform(ldim):
 
 #==============================================================================
 @pytest.mark.parametrize('ldim', [1, 2, 3])
+def test_interface_is_aligned(ldim):
+    aligned = 0
+    for interface in _all_interfaces(ldim):
+        # Aligned: the signed permutation is the identity, apart from the
+        # direction of the normal axis
+        permutation = interface.signed_permutation
+        expected = all(
+            plus_axis == minus_axis and (direction == 1 or minus_axis == interface.minus.axis)
+            for minus_axis, (plus_axis, direction) in enumerate(permutation))
+        assert interface.is_aligned == expected
+        aligned += expected
+
+    # One orientation per pair of faces normal to the same axis
+    assert aligned == ldim * 4
+
+#==============================================================================
+@pytest.mark.parametrize('ldim', [1, 2, 3])
 def test_interface_transform_map_point_with_bounds(ldim):
     minus_bounds = ((0.5, 1.0), (-1.0, 2.0), (0.0, 4.0))[:ldim]
     plus_bounds  = ((2.0, 3.0), (0.0, 0.5), (-3.0, -1.0))[:ldim]
