@@ -827,7 +827,7 @@ class Curl(DiffOperator):
         if r and _is_sympde_atom(expr):
             # In 2D the curl of a vector field is a scalar, but the curl of a
             # scalar function is a vector (the vector curl, same as rot)
-            is_scalar = (expr.space.domain.dim == 2
+            is_scalar = (expr.space.domain.ldim == 2
                          and not isinstance(expr.space, ScalarFunctionSpace))
             r.is_scalar      = is_scalar
             r.is_commutative = is_scalar

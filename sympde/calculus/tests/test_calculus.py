@@ -514,7 +514,7 @@ def test_curl_scalar_2d():
     # In 2D the curl of a scalar function is the vector curl, i.e. its rot
     from sympde.expr.evaluation import TerminalExpr
 
-    domain = Domain('Omega', dim=2)
+    domain = Domain('Omega', ldim=2)
     V = ScalarFunctionSpace('V', domain)
     W = VectorFunctionSpace('W', domain)
     u = element_of(V, name='u')
