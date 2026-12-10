@@ -693,6 +693,37 @@ class MappingApplication(Function):
             return r
 
 class PullBack(Expr):
+    """
+    A function of a mapped domain, expressed through its pull-back to the
+    logical domain.
+
+    With ``F`` the mapping, ``J`` its Jacobian matrix and ``û`` the
+    pull-back, :attr:`expr` is the function ``u`` at ``F(x)``:
+
+    - H1 or no kind: ``u = û``;
+    - H(curl): ``u = J^{-T} û``;
+    - H(div): ``u = J û / det(J)``;
+    - L2: ``u = û / det(J)``.
+
+    The determinant is signed. On a patch whose mapping reverses the
+    orientation of the logical axes, ``det(J) < 0``. With the signed
+    determinant, the logical gradient, curl and divergence of the
+    pull-backs are the pull-backs of the gradient, curl and divergence,
+    and :meth:`~sympde.topology.basic.InterfaceTransform.map_component`
+    relates the logical components across interfaces between patches of
+    different handedness. A code that evaluates pull-backs or push-forwards
+    numerically must use the same signed determinant, not its absolute
+    value: otherwise its fields of kind H(div) or L2 have the opposite sign
+    on such patches.
+
+    Parameters
+    ----------
+    u : ScalarFunction or VectorFunction
+        A function of a space of a mapped domain.
+
+    mapping : Mapping, optional
+        The mapping of the patch, needed if the space is broken.
+    """
     is_commutative = False
 
     def __new__(cls, u, mapping=None):

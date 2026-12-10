@@ -620,7 +620,11 @@ whose opposite sides are identified with reversed directions, a Möbius strip:
 The patches of a mapped domain may be left-handed, with a negative Jacobian
 determinant, and different patches may have different handedness: the pull-backs
 use the signed determinant, so that the handedness of the patches cancels in
-the relations of ``map_component``.  If the mappings have ``ldim == pdim`` and
+the relations of ``map_component``.  Codes that evaluate the pull-backs or
+push-forwards numerically must use the signed determinant as well, not its
+absolute value: otherwise their H(div) and L2 fields change sign on the
+left-handed patches, and the logical derivatives no longer commute with the
+pull-backs there.  If the mappings have ``ldim == pdim`` and
 match on the interfaces, the signs of their Jacobian determinants follow
 ``omega.patch_handedness``, up to one sign per connected component.  Hence such
 a domain is orientable, and a non-orientable domain with ``ldim == pdim``

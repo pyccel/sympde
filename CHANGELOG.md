@@ -16,7 +16,7 @@ All notable changes to this project will be documented in this file.
 - #188: Add the module `sympde.utilities.plotting`, with `plot_domain()` for plotting 2D and 3D domains with optional topology annotations, and `format_topology()` and `print_topology()` for a text summary of their topology. `plot_domain()` and `print_topology()` are available in `sympde.api`.
 - #188: Add the module `sympde.topology.multipatch_gallery`, which builds a collection of multipatch domains (previously in PSYDAC), and the analytical mappings `TransposedPolarMapping`, `TransposedTargetMapping` and `TransposedCzarnyMapping`, whose angle and radius coordinates are swapped. All analytical mappings, including `TorusMapping` and `TwistedTargetMapping`, are now available in `sympde.api`.
 - #188: Add the gallery functions `build_multipatch_domain_2d()`, `build_multipatch_domain_3d()` and `build_cartesian_multipatch_domain_2d()` to `sympde.api`.
-- #188: Document the multipatch topology in a new page of the user guide.
+- #188: Document the multipatch topology in a new page of the user guide, and the signed Jacobian determinant of the pull-backs, which numerical codes must use as well.
 - #194: Add `sympde.api` as the supported flat public API. It contains the objects used by PSYDAC, IGA-Python, GeLaTo and the SymPDE documentation.
 - #194: Add example scripts to the documentation, which are run by the documentation workflow.
 - #194: Draw expression trees in the documentation with Graphviz, generated from the current code at build time.
