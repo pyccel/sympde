@@ -14,8 +14,8 @@ from sympde.core.algebra import (Dot_1d,
                                  Dot_3d, Inner_3d, Cross_3d)
 #from sympde.core.utils import random_string
 
-from sympde.calculus.core import Jump, is_zero
-from sympde.calculus.core import jump, minus, plus
+from sympde.calculus.core import expand_interface_operators, is_zero
+from sympde.calculus.core import minus, plus
 from sympde.calculus.core import generic_ops, diff_ops
 from sympde.calculus.core import MinusInterfaceOperator, PlusInterfaceOperator
 from sympde.calculus.matrices import SymbolicDeterminant, Inverse, Transpose
@@ -243,12 +243,7 @@ def _split_expr_over_interface(expr, interface, tests=None, trials=None):
     int_expressions = {}
     bnd_expressions = {}
 
-    # we replace all jumps
-    jumps = expr.atoms(Jump)
-    args = [j._args[0] for j in jumps]
-
-    for a in args:
-        expr = expr.subs({jump(a): minus(a) - plus(a)})
+    expr = expand_interface_operators(expr)
 
     d_trials = {}
     for u in trials:
@@ -256,17 +251,11 @@ def _split_expr_over_interface(expr, interface, tests=None, trials=None):
         u_plus  = plus(u)
         d_trials[u] = {'-': u_minus, '+': u_plus}
 
-#        # TODO add sub for avg
-#        expr = expr.subs({jump(u): u_minus - u_plus})
-
     d_tests  = {}
     for v in tests:
         v_minus = minus(v)
         v_plus  = plus(v)
         d_tests[v] = {'-': v_minus, '+': v_plus}
-
-#        # TODO add sub for avg
-#        expr = expr.subs({jump(v): v_minus - v_plus})
 
     trials = []
     for u in d_trials.keys():
