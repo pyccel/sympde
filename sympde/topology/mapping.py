@@ -24,7 +24,7 @@ from sympde.core.basic        import new_basic
 from sympde.calculus.core     import PlusInterfaceOperator, MinusInterfaceOperator
 from sympde.calculus.core     import grad, div, curl, laplace #, hessian
 from sympde.calculus.core     import dot, inner, outer, diff_ops
-from sympde.calculus.core     import has, DiffOperator
+from sympde.calculus.core     import has, DiffOperator, expand_interface_operators
 from sympde.calculus.matrices import MatrixSymbolicExpr, MatrixElement, SymbolicTrace
 from sympde.calculus.matrices import SymbolicDeterminant, Transpose
 
@@ -1232,7 +1232,10 @@ class LogicalExpr(CalculusFunction):
                 J    = JacobianSymbol(mapping, axis=axis)
                 det  = sqrt((J.T*J).det())
 
-            body   = cls.eval(expr.expr, domain)*det
+            body = expr.expr
+            if expr.is_interface_integral:
+                body = expand_interface_operators(body)
+            body = cls.eval(body, domain)*det
             domain  = domain.logical_domain
             return Integral(body, domain)
 

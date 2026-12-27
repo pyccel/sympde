@@ -106,7 +106,7 @@ from sympy.utilities.iterables import is_sequence
 
 from sympde.core.basic        import CalculusFunction
 from sympde.core.basic        import coefficient_types
-from sympde.topology.space    import ScalarFunction, VectorFunction
+from sympde.topology.space    import ScalarFunction, VectorFunction, IndexedVectorFunction
 from sympde.topology.space    import ScalarFunctionSpace
 from sympde.topology.domain   import NormalVector, MinusNormalVector, PlusNormalVector
 from sympde.topology.datatype import H1SpaceType, HcurlSpaceType
@@ -139,6 +139,7 @@ __all__ = (
     'StrainTensor',
 #
     'add_basicop',
+    'expand_interface_operators',
     'has',
     'is_constant',
     'is_scalar',
@@ -1448,340 +1449,117 @@ class NormalDerivative(DiffOperator):
         return cls(expr, evaluate=False)
 
 #==============================================================================
-class Jump(BasicOperator):
-    """
-    Represents the jump of an expression at the interface of two subdomains.
-
-    This operator implements the properties of addition and multiplication
-
-    Examples
-
-    """
+class _InterfaceOperator(BasicOperator):
+    """Interface operators are linear, but do not obey the product rule."""
 
     def __new__(cls, *args, **options):
-        # (Try to) sympify args first
-
         if options.pop('evaluate', True):
-            r = cls.eval(*args)
-        else:
-            r = None
-
-        if r is None:
-            return Basic.__new__(cls, *args, **options)
-        else:
-            return r
+            result = cls.eval(*args)
+            if result is not None:
+                return result
+        return Basic.__new__(cls, *args, **options)
 
     @classmethod
-    def eval(cls, *_args):
-
-        if not _args:
+    def eval(cls, *args):
+        if not args:
             return
-
-        if not len(_args) == 1:
+        if len(args) != 1:
             raise ValueError('Expecting one argument')
 
-        expr = _args[0]
+        expr = args[0]
+        if isinstance(expr, (Matrix, ImmutableDenseMatrix)):
+            return expr.applyfunc(cls)
+
         if isinstance(expr, Add):
-            args = [cls.eval(a) for a in expr.args]
-            return Add(*args)
+            return Add(*(cls(a) for a in expr.args))
 
-        elif isinstance(expr, Mul):
-            coeffs  = [a for a in expr.args if isinstance(a, coefficient_types)]
-            vectors = [a for a in expr.args if not(a in coeffs)]
-
-            a = S.One
+        if isinstance(expr, Mul):
+            coeffs = [a for a in expr.args if is_constant(a)]
             if coeffs:
-                a = Mul(*coeffs)
+                factors = [a for a in expr.args if not is_constant(a)]
+                return Mul(*coeffs) * cls(Mul(*factors))
 
-            b = S.One
-            if vectors:
-                try:
-                    if len(vectors) == 1:
-                        f = vectors[0]
-                        b = cls(f)
-
-                    elif len(vectors) == 2:
-                        f,g = vectors
-                        b = f*cls(g) + g*cls(f)
-
-                    else:
-                        left = vectors[0]
-                        right = Mul(*vectors[1:])
-
-                        f_left  = cls(left, evaluate=True)
-                        f_right = cls(right, evaluate=True)
-
-                        b = left * f_right + f_left * right
-
-                except:
-                    b = cls(Mul(*vectors), evaluate=False)
-
-            return Mul(a, b)
-
-        return cls(expr, evaluate=False)
+        return cls._eval_operand(expr)
 
 #==============================================================================
-class Average(BasicOperator):
-    """
-    Represents the average of an expression at the interface of two subdomains.
-
-    This operator implements the properties of addition and multiplication
-
-    Examples
-
-    """
-
-    def __new__(cls, *args, **options):
-        # (Try to) sympify args first
-
-        if options.pop('evaluate', True):
-            r = cls.eval(*args)
-        else:
-            r = None
-
-        if r is None:
-            return Basic.__new__(cls, *args, **options)
-        else:
-            return r
+class _TraceCombination(_InterfaceOperator):
 
     @classmethod
-    def eval(cls, *_args):
-
-        if not _args:
-            return
-
-        if not len(_args) == 1:
-            raise ValueError('Expecting one argument')
-
-        expr = _args[0]
-        if isinstance(expr, Add):
-            args = [cls.eval(a) for a in expr.args]
-            return Add(*args)
-
-        elif isinstance(expr, Mul):
-            coeffs  = [a for a in expr.args if isinstance(a, coefficient_types)]
-            vectors = [a for a in expr.args if not(a in coeffs)]
-
-            a = S.One
-            if coeffs:
-                a = Mul(*coeffs)
-
-            b = S.One
-            if vectors:
-                try:
-                    if len(vectors) == 1:
-                        f = vectors[0]
-                        b = cls(f)
-
-                    elif len(vectors) == 2:
-                        f,g = vectors
-                        b = f*cls(g) + g*cls(f)
-
-                    else:
-                        left = vectors[0]
-                        right = Mul(*vectors[1:])
-
-                        f_left  = cls(left, evaluate=True)
-                        f_right = cls(right, evaluate=True)
-
-                        b = left * f_right + f_left * right
-
-                except:
-                    b = cls(Mul(*vectors), evaluate=False)
-
-            return Mul(a, b)
-
+    def _eval_operand(cls, expr):
+        if is_constant(expr):
+            return cls._combine(sympify(expr), sympify(expr))
         return cls(expr, evaluate=False)
+
+    def _as_traces(self):
+        arg = expand_interface_operators(self.args[0])
+        return self._combine(minus(arg), plus(arg))
 
 #==============================================================================
-class MinusInterfaceOperator(BasicOperator):
-    """
-    The minus operator represents the value of an expression on the first side
-    of an interface.
-    """
+class Jump(_TraceCombination):
+    """The jump across an interface is ``minus(u) - plus(u)``."""
 
-    def __new__(cls, *args, **options):
-        # (Try to) sympify args first
+    @staticmethod
+    def _combine(left, right):
+        return left - right
 
-        if options.pop('evaluate', True):
-            r = cls.eval(*args)
-        else:
-            r = None
+#==============================================================================
+class Average(_TraceCombination):
+    """The average across an interface is ``(minus(u) + plus(u)) / 2``."""
 
-        if r is None:
-            return Basic.__new__(cls, *args, **options)
-        else:
-            return r
+    @staticmethod
+    def _combine(left, right):
+        return (left + right) / 2
+
+#==============================================================================
+def expand_interface_operators(expr):
+    """Choose a side for each field before mapping or splitting an integral."""
+    operators = expr.atoms(Jump, Average)
+    return expr.xreplace({op: op._as_traces() for op in operators})
+
+#==============================================================================
+class _InterfaceTrace(_InterfaceOperator):
 
     @classmethod
-    def eval(cls, *_args):
+    def _eval_operand(cls, expr):
+        if isinstance(expr, NormalDerivative):
+            return Dot(Grad(cls(expr.args[0])), cls(NormalVector('n')))
 
-        if not _args:
-            return
+        if isinstance(expr, NormalVector):
+            return cls._normal('n')
 
-        if not len(_args) == 1:
-            raise ValueError('Expecting one argument')
+        if is_constant(expr):
+            return sympify(expr)
 
-        expr = _args[0]
-        if isinstance(expr, Add):
-            args = [cls.eval(a) for a in expr.args]
-            return Add(*args)
+        if isinstance(expr, (ScalarFunction, VectorFunction, IndexedVectorFunction)):
+            return cls(expr, evaluate=False)
 
-        elif isinstance(expr, Mul):
-            coeffs  = [a for a in expr.args if isinstance(a, coefficient_types)]
-            vectors = [a for a in expr.args if not(a in coeffs)]
-
-            a = S.One
-            if coeffs:
-                a = Mul(*coeffs)
-
-            b = S.One
-            if vectors:
-                try:
-                    if len(vectors) == 1:
-                        f = vectors[0]
-                        b = cls(f)
-
-                    elif len(vectors) == 2:
-                        f,g = vectors
-                        b = f*cls(g) + g*cls(f)
-
-                    else:
-                        left = vectors[0]
-                        right = Mul(*vectors[1:])
-
-                        f_left  = cls(left, evaluate=True)
-                        f_right = cls(right, evaluate=True)
-
-                        b = left * f_right + f_left * right
-
-                except:
-                    b = cls(Mul(*vectors), evaluate=False)
-
-            return Mul(a, b)
-
-        elif isinstance(expr, NormalDerivative):
-            n = NormalVector('n')
-            u = expr._args[0]
-
-            return Dot(Grad(cls(u)), cls(n))
-
-        elif isinstance(expr, NormalVector):
-            return MinusNormalVector('n')
-
-        elif expr.is_zero:
-            return S.Zero
-
-        elif isinstance(expr, (Matrix, ImmutableDenseMatrix)):
-            newexpr = Matrix.zeros(*expr.shape)
-            for i in range(expr.shape[0]):
-                for j in range(expr.shape[1]):
-                    newexpr[i,j] = cls(expr[i,j])
-            return type(expr)(newexpr)
-
-        return cls(expr, evaluate=False)
+        # All fields in a product or a derivative belong to the same side.
+        # An explicit normal in a flux is shared by both traces.
+        fields = expr.atoms(ScalarFunction, VectorFunction, IndexedVectorFunction,
+                            NormalDerivative)
+        replacements = {f: cls(f) for f in fields}
+        # Expressions already restricted to the interface keep their traces.
+        replacements.update({op: op for op in expr.atoms(_InterfaceOperator)})
+        return expr.xreplace(replacements)
 
     @property
     def space(self):
         return self.args[0].space
 
     def __getitem__(self, key):
-        return MinusInterfaceOperator(self.args[0][key])
+        return type(self)(self.args[0][key])
 
 #==============================================================================
-class PlusInterfaceOperator(BasicOperator):
-    """
-    The plus operator represents the value of an expression on the second side
-    of an interface.
-    """
+class MinusInterfaceOperator(_InterfaceTrace):
+    """The value of an expression on the first side of an interface."""
 
-    def __new__(cls, *args, **options):
-        # (Try to) sympify args first
+    _normal = MinusNormalVector
 
-        if options.pop('evaluate', True):
-            r = cls.eval(*args)
-        else:
-            r = None
+#==============================================================================
+class PlusInterfaceOperator(_InterfaceTrace):
+    """The value of an expression on the second side of an interface."""
 
-        if r is None:
-            return Basic.__new__(cls, *args, **options)
-        else:
-            return r
-
-    @classmethod
-    def eval(cls, *_args):
-
-        if not _args:
-            return
-
-        if not len(_args) == 1:
-            raise ValueError('Expecting one argument')
-
-        expr = _args[0]
-        if isinstance(expr, Add):
-            args = [cls.eval(a) for a in expr.args]
-            return Add(*args)
-
-        elif isinstance(expr, Mul):
-            coeffs  = [a for a in expr.args if isinstance(a, coefficient_types)]
-            vectors = [a for a in expr.args if not(a in coeffs)]
-
-            a = S.One
-            if coeffs:
-                a = Mul(*coeffs)
-
-            b = S.One
-            if vectors:
-                try:
-                    if len(vectors) == 1:
-                        f = vectors[0]
-                        b = cls(f)
-
-                    elif len(vectors) == 2:
-                        f,g = vectors
-                        b = f*cls(g) + g*cls(f)
-
-                    else:
-                        left = vectors[0]
-                        right = Mul(*vectors[1:])
-
-                        f_left  = cls(left, evaluate=True)
-                        f_right = cls(right, evaluate=True)
-
-                        b = left * f_right + f_left * right
-
-                except:
-                    b = cls(Mul(*vectors), evaluate=False)
-
-            return Mul(a, b)
-
-        elif isinstance(expr, NormalDerivative):
-            n = NormalVector('n')
-            u = expr._args[0]
-
-            return Dot(Grad(cls(u)), cls(n))
-
-        elif isinstance(expr, NormalVector):
-            return PlusNormalVector('n')
-
-        elif expr.is_zero:
-            return S.Zero
-
-        elif isinstance(expr, (Matrix, ImmutableDenseMatrix)):
-            newexpr = Matrix.zeros(*expr.shape)
-            for i in range(expr.shape[0]):
-                for j in range(expr.shape[1]):
-                    newexpr[i,j] = cls(expr[i,j])
-            return type(expr)(newexpr)
-
-        return cls(expr, evaluate=False)
-
-    @property
-    def space(self):
-        return self.args[0].space
-
-    def __getitem__(self, key):
-        return PlusInterfaceOperator(self.args[0][key])
+    _normal = PlusNormalVector
 
 #==============================================================================
 
